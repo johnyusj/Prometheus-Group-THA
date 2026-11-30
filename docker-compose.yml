@@ -1,0 +1,15 @@
+# Run the stack with plain Docker: `docker compose up --build`
+services:
+  backend:
+    build:
+      context: ./backend
+    image: intraday-market-data-api:local
+    ports:
+      - "3000:3000"
+    environment:
+      LOG_LEVEL: info
+      CORS_ORIGINS: http://localhost:4200
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
