@@ -6,17 +6,20 @@ import {
 } from '../src/domain/errors.js';
 import type { IntradayQuery } from '../src/providers/market-data-provider.js';
 import { YahooFinanceProvider } from '../src/providers/yahoo/yahoo-finance.provider.js';
+import { YahooHttpClient } from '../src/providers/yahoo/yahoo-http-client.js';
 
 const query: IntradayQuery = { symbol: 'TSLA', interval: '15m', range: '1mo' };
 
 function providerReturning(response: Response | Promise<Response>) {
   const fetchFn = vi.fn<typeof fetch>().mockImplementation(async () => response);
-  const provider = new YahooFinanceProvider({
-    baseUrl: 'https://example.test/chart',
-    timeoutMs: 1000,
-    userAgent: 'test-agent',
-    fetchFn,
-  });
+  const provider = new YahooFinanceProvider(
+    new YahooHttpClient({
+      baseUrl: 'https://example.test',
+      timeoutMs: 1000,
+      userAgent: 'test-agent',
+      fetchFn,
+    }),
+  );
   return { provider, fetchFn };
 }
 
@@ -44,7 +47,7 @@ describe('YahooFinanceProvider', () => {
 
     const [url, init] = fetchFn.mock.calls[0]!;
     expect(String(url)).toBe(
-      'https://example.test/chart/%5EGSPC?interval=15m&range=1mo&includePrePost=false',
+      'https://example.test/v8/finance/chart/%5EGSPC?interval=15m&range=1mo&includePrePost=false',
     );
     expect(new Headers(init?.headers).get('User-Agent')).toBe('test-agent');
   });

@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+  padding: 1rem 1.125rem;
+  border: 2px solid var(--danger);
+  border-radius: var(--radius);
+  background: var(--danger-surface);
+}
+
+.icon {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.0625rem;
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.body {
+  flex: 1;
+  min-width: 12rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.title {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.message {
+  margin-top: 0.125rem;
+}
+
+.hint {
+  margin-top: 0.375rem !important;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.btn {
+  align-self: center;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}

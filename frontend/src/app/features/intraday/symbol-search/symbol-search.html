@@ -1,0 +1,51 @@
+<form class="search" role="search" (submit)="$event.preventDefault(); submit()">
+  <label class="visually-hidden" for="symbol-input">Stock ticker</label>
+  <div class="combobox">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+    <input
+      id="symbol-input"
+      type="text"
+      role="combobox"
+      autocomplete="off"
+      autocapitalize="characters"
+      spellcheck="false"
+      placeholder="Stock ticker search"
+      aria-autocomplete="list"
+      [attr.aria-expanded]="expanded()"
+      [attr.aria-controls]="listboxId"
+      [attr.aria-activedescendant]="activeIndex() >= 0 ? optionId(activeIndex()) : null"
+      [attr.aria-invalid]="invalid() ? true : null"
+      [attr.aria-describedby]="invalid() ? errorId() : null"
+      [value]="text()"
+      (input)="onInput($any($event.target).value)"
+      (keydown)="onKeydown($event)"
+      (blur)="close()"
+    />
+    <ul
+      class="listbox"
+      role="listbox"
+      [id]="listboxId"
+      [hidden]="!expanded()"
+      aria-label="Suggestions"
+    >
+      @for (match of options(); track match.symbol; let i = $index) {
+        <li
+          role="option"
+          [id]="optionId(i)"
+          [class.active]="i === activeIndex()"
+          [attr.aria-selected]="i === activeIndex()"
+          (mousedown)="$event.preventDefault()"
+          (click)="choose(match)"
+        >
+          <span class="symbol">{{ match.symbol }}</span>
+          <span class="name">{{ match.name }}</span>
+          <span class="meta">{{ match.exchange }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>

@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import {
+  InvalidSearchQueryError,
   InvalidSymbolError,
   SymbolNotFoundError,
   UpstreamTimeoutError,
@@ -11,6 +12,9 @@ import { type ProblemDetails, sendProblem } from '../problem.js';
 function toProblem(error: unknown): ProblemDetails | undefined {
   if (error instanceof InvalidSymbolError) {
     return { type: 'about:blank', title: 'Invalid symbol', status: 400, detail: error.message };
+  }
+  if (error instanceof InvalidSearchQueryError) {
+    return { type: 'about:blank', title: 'Invalid search query', status: 400, detail: error.message };
   }
   if (error instanceof SymbolNotFoundError) {
     return { type: 'about:blank', title: 'Symbol not found', status: 404, detail: error.message };

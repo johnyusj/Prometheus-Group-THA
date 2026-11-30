@@ -1,59 +1,57 @@
-# IntradayMarketData
+# Frontend: Intraday Market Data UI
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+An Angular 22 single-page app. You search for a ticker (with autocomplete), then view its last month of daily summaries as a **graph** or a **table**, optionally narrowed to a date range.
 
-## Development server
+## Run
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+The UI needs the backend running on port 3000. See the [root README](../README.md).
 
 ```bash
-ng generate component component-name
+npm install
+npm start           # http://localhost:4200; /api is proxied to http://localhost:3000 (proxy.conf.json)
+npm test            # unit + component tests (Vitest)
+npm run build       # production build → dist/intraday-market-data/browser
+npm run k8s:start   # build both images and deploy the full stack to kind → http://localhost:8080
+npm run docker:start  # full stack with Docker Compose → http://localhost:8081
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Container image
 
-```bash
-ng generate --help
+The [`Dockerfile`](Dockerfile) builds the app with Node, then serves it from `nginx-unprivileged`, which runs as non-root on port 8080. The nginx config is [`nginx/default.conf.template`](nginx/default.conf.template):
+
+- It forwards `/api/*` to `$BACKEND_URL`, filled in at container start. In Kubernetes that's `http://backend`; in Compose it's `http://backend:3000`.
+- It serves `index.html` for any page route, sets cache headers, and adds a strict CSP and other security headers.
+
+Critical-CSS inlining is turned off in the production build. It inserts an inline `<script>`, which the CSP (`script-src 'self'`) would block.
+
+
+## Structure
+
+```
+src/app/
+├── core/
+│   ├── api/                 MarketDataApi (httpResource-based), API_BASE_URL token, error → message mapping
+│   └── models/              API contract types and symbol validation
+└── features/intraday/
+    ├── intraday-page.*      Route container: state from URL (?symbol=&view=), loading/error/empty states
+    ├── symbol-search/       Accessible combobox with debounced autocomplete
+    ├── date-range/          From/to pickers bounded to the days that have data
+    ├── daily-chart/         Chart.js: low/high average lines and a separate, aligned volume chart
+    └── daily-table/         Tabular view (also serves as the accessible alternative to the chart)
 ```
 
-## Building
+## Design notes
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- **The URL holds the state.** `?symbol=TSLA&view=table` can be bookmarked and shared, and the browser's back and forward buttons work. Route query parameters are bound directly to the page component's inputs.
+- **Data fetching uses signals and `httpResource`.** Changing the symbol cancels the stale request, and loading and error states are signals that the template renders declaratively.
+- **Errors:** the backend returns RFC 9457 problem details. `describeApiError` turns them, and network failures, into user-friendly messages. Responses with status 500 never show the server's error text.
+- **The date range is filtered on the client**, within the month the API returns. The API contract stays exactly as the spec defines it.
+- **Charts:**
+  - Price and volume are drawn as two vertically aligned charts rather than one chart with two y-axes.
+  - The series colors were checked to be distinguishable for color-blind users, in both light and dark mode.
+  - The colors come from CSS custom properties.
+- **Accessibility:**
+  - The search box follows the WAI-ARIA combobox pattern: ↑/↓ moves through suggestions, Enter selects, Esc closes.
+  - Results are announced through `aria-live`.
+  - The table has a caption, and its row and column headers are marked up as headers.
+  - The chart canvas has a text summary for screen readers.

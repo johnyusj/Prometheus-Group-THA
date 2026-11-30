@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+
+figure {
+  margin: 0;
+}
+
+.chart-title {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.price,
+.volume {
+  position: relative;
+}
+
+.price {
+  height: 20rem;
+}
+
+.volume {
+  height: 9rem;
+  margin-top: 1rem;
+}

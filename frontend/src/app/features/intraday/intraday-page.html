@@ -1,0 +1,84 @@
+<section class="controls" aria-label="Search">
+  <app-symbol-search
+    [value]="symbol() ?? ''"
+    [invalid]="inputError() !== null"
+    [errorId]="inputError() ? errorId : null"
+    (searched)="search($event)"
+    (rejected)="rejectInput($event)"
+  />
+  <app-date-range
+    [min]="firstDay()"
+    [max]="lastDay()"
+    [disabled]="days().length === 0"
+    [(from)]="from"
+    [(to)]="to"
+  />
+  @if (inputError(); as err) {
+    <!-- Ticker problems sit right under the controls, next to what needs fixing. -->
+    <app-error-panel [error]="err" (retry)="retry()" />
+  }
+</section>
+
+@if (requestError(); as err) {
+  <!-- Service failures sit at the bottom, aligned with the search row. Results are
+       hidden for any error (an input error is shown above, inside the controls). -->
+  <app-error-panel class="error error-bottom" [error]="err" (retry)="retry()" />
+} @else if (!inputError()) {
+  <!-- Nothing else renders while the ticker is invalid; the error above says why. -->
+  @if (symbol(); as sym) {
+    <section class="results" aria-live="polite" [attr.aria-busy]="summaries.isLoading()">
+      @if (summaries.isLoading()) {
+        <div class="state">
+          <span class="spinner" aria-hidden="true"></span>
+          Loading {{ sym }}…
+        </div>
+      } @else if (days().length === 0) {
+        <div class="state">No intraday trading data for {{ sym }} in the last month.</div>
+      } @else {
+        <header class="results-header">
+          <div>
+            <h2>{{ sym }}</h2>
+            <p class="subtle">
+              Daily averages of 15-minute lows and highs · {{ visibleDays().length }} of
+              {{ days().length }} trading days
+            </p>
+          </div>
+          <div class="toggle" role="group" aria-label="Result view">
+            <button
+              type="button"
+              class="btn"
+              [attr.aria-pressed]="view() === 'chart'"
+              (click)="setView('chart')"
+            >
+              Graph
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [attr.aria-pressed]="view() === 'table'"
+              (click)="setView('table')"
+            >
+              Table
+            </button>
+          </div>
+        </header>
+
+        @if (visibleDays().length === 0) {
+          <div class="state">
+            No trading days in the selected range.
+            <button type="button" class="btn" (click)="resetRange()">Show full month</button>
+          </div>
+        } @else if (view() === 'table') {
+          <app-daily-table [symbol]="sym" [days]="visibleDays()" />
+        } @else {
+          <app-daily-chart [symbol]="sym" [days]="visibleDays()" />
+        }
+      }
+    </section>
+  } @else {
+    <p class="hint">
+      Search for a ticker (for example <strong>TSLA</strong>, <strong>AAPL</strong> or
+      <strong>BTC-USD</strong>) to see its last month of intraday prices, summarized by day.
+    </p>
+  }
+}

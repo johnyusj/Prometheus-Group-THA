@@ -1,1 +1,139 @@
-/* You can add global styles to this file, and also import other style files */
+/* Design tokens. Chart series colors are a CVD-validated categorical palette;
+   dark mode uses its own validated steps rather than an automatic inversion. */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f0f2f5;
+  --surface-hover: #eef3fb;
+  --text: #191919;
+  --text-secondary: #5f6670;
+  --border: #dde1e6;
+  --grid: #eceef1;
+  --focus: #257de0;
+  --primary: #1b64be;
+  --primary-text: #ffffff;
+  --danger: #c62828;
+  --danger-surface: #fdf3f3;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #111111;
+    --surface: #191919;
+    --surface-raised: #222222;
+    --surface-sunken: #141414;
+    --surface-hover: #262b33;
+    --text: #efefef;
+    --text-secondary: #9c9c9c;
+    --border: #333333;
+    --grid: #262626;
+    --focus: #338ced;
+    --primary: #338ced;
+    --primary-text: #0b0b0b;
+    --danger: #ff6b6b;
+    --danger-surface: #2a1515;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --shadow-sm: none;
+    --shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+input,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input {
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+
+  &:disabled {
+    opacity: 0.55;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.btn-primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-text);
+
+  &:hover {
+    background: var(--primary);
+    filter: brightness(1.08);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

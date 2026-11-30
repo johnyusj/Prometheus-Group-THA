@@ -26,3 +26,9 @@ export class UpstreamUnavailableError extends AppError {}
 
 /** The upstream data provider did not respond in time. */
 export class UpstreamTimeoutError extends AppError {}
+
+export class InvalidSearchQueryError extends AppError {
+  constructor(readonly query: string) {
+    super('Search query must be 1-50 letters, digits, spaces or . , & \' ^ = -');
+  }
+}

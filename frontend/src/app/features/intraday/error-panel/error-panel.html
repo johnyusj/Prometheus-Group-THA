@@ -1,0 +1,22 @@
+<div class="panel" role="alert" id="search-error">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7.5v5.5M12 16.5v.01" />
+  </svg>
+  <div class="body">
+    <p class="title">{{ error().title }}</p>
+    <p class="message">{{ error().message }}</p>
+    @if (error().hint; as hint) {
+      <p class="hint">{{ hint }}</p>
+    }
+  </div>
+  @if (error().retryable) {
+    <button type="button" class="btn" [disabled]="secondsLeft() > 0" (click)="retry.emit()">
+      @if (secondsLeft() > 0) {
+        Try again in {{ secondsLeft() }}s
+      } @else {
+        Try again
+      }
+    </button>
+  }
+</div>

@@ -1,5 +1,6 @@
-# Local (kind) overlay: uses the locally built image and exposes the API on a
+# Local (kind) overlay: uses locally built images and exposes the frontend on a
 # NodePort that deploy/kind/cluster.yaml maps to http://localhost:8080.
+# The backend stays ClusterIP-only; it is reached through the frontend's /api proxy.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
@@ -7,17 +8,19 @@ resources:
 images:
   - name: intraday-market-data-api
     newTag: local
+  - name: intraday-market-data-web
+    newTag: local
 patches:
+  # Images are side-loaded with `kind load`, never pulled.
   - target:
       kind: Deployment
-      name: backend
     patch: |-
       - op: add
         path: /spec/template/spec/containers/0/imagePullPolicy
         value: Never
   - target:
       kind: Service
-      name: backend
+      name: frontend
     patch: |-
       - op: replace
         path: /spec/type
@@ -25,3 +28,8 @@ patches:
       - op: add
         path: /spec/ports/0/nodePort
         value: 30080
+      # Preserve the client's source IP (no SNAT) so nginx forwards the real address
+      # in X-Forwarded-For and the backend rate-limits per client, not per node.
+      - op: add
+        path: /spec/externalTrafficPolicy
+        value: Local

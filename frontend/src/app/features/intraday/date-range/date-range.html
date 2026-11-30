@@ -1,0 +1,24 @@
+<fieldset class="range" [disabled]="disabled()">
+  <legend class="visually-hidden">Date range</legend>
+  <label>
+    <span>From</span>
+    <input
+      type="date"
+      [min]="min()"
+      [max]="to() || max()"
+      [value]="from()"
+      (change)="onFrom($any($event.target).value)"
+    />
+  </label>
+  <span class="sep" aria-hidden="true">–</span>
+  <label>
+    <span>To</span>
+    <input
+      type="date"
+      [min]="from() || min()"
+      [max]="max()"
+      [value]="to()"
+      (change)="onTo($any($event.target).value)"
+    />
+  </label>
+</fieldset>

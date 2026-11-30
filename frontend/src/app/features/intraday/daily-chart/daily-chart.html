@@ -1,0 +1,9 @@
+<figure>
+  <figcaption class="chart-title">{{ title() }}</figcaption>
+  <div class="price">
+    <canvas #priceCanvas role="img" [attr.aria-label]="summary()"></canvas>
+  </div>
+  <div class="volume">
+    <canvas #volumeCanvas role="img" aria-hidden="true"></canvas>
+  </div>
+</figure>

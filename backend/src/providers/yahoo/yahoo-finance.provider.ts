@@ -1,36 +1,24 @@
-import {
-  SymbolNotFoundError,
-  UpstreamTimeoutError,
-  UpstreamUnavailableError,
-} from '../../domain/errors.js';
+import { SymbolNotFoundError, UpstreamUnavailableError } from '../../domain/errors.js';
 import type { IntradayBar, IntradaySeries } from '../../domain/market-data.js';
 import type { IntradayQuery, MarketDataProvider } from '../market-data-provider.js';
 import { type YahooChartResult, yahooChartResponseSchema } from './yahoo-chart.schema.js';
+import type { YahooHttpClient } from './yahoo-http-client.js';
 
-export interface YahooFinanceProviderOptions {
-  readonly baseUrl: string;
-  readonly timeoutMs: number;
-  /** Yahoo rejects requests without a browser-like User-Agent (HTTP 429). */
-  readonly userAgent: string;
-  /** Injectable for tests; defaults to the global fetch. */
-  readonly fetchFn?: typeof fetch;
-}
-
+/** MarketDataProvider backed by Yahoo's /v8/finance/chart endpoint. */
 export class YahooFinanceProvider implements MarketDataProvider {
-  private readonly fetchFn: typeof fetch;
+  constructor(private readonly http: YahooHttpClient) {}
 
-  constructor(private readonly options: YahooFinanceProviderOptions) {
-    this.fetchFn = options.fetchFn ?? fetch;
-  }
-
-  async getIntradaySeries(query: IntradayQuery): Promise<IntradaySeries> {
-    const response = await this.request(query);
-    const body: unknown = await response.json().catch(() => undefined);
-    const parsed = yahooChartResponseSchema.safeParse(body);
+  async getIntradaySeries({ symbol, interval, range }: IntradayQuery): Promise<IntradaySeries> {
+    const response = await this.http.getJson(`/v8/finance/chart/${encodeURIComponent(symbol)}`, {
+      interval,
+      range,
+      includePrePost: 'false',
+    });
+    const parsed = yahooChartResponseSchema.safeParse(response.body);
 
     // Yahoo answers unknown symbols with HTTP 404 and a "Not Found" error body.
     if (response.status === 404 || (parsed.success && parsed.data.chart.error?.code === 'Not Found')) {
-      throw new SymbolNotFoundError(query.symbol);
+      throw new SymbolNotFoundError(symbol);
     }
     if (!response.ok) {
       throw new UpstreamUnavailableError(`Yahoo Finance responded with HTTP ${response.status}.`);
@@ -43,31 +31,9 @@ export class YahooFinanceProvider implements MarketDataProvider {
 
     const result = parsed.data.chart.result?.[0];
     if (!result) {
-      throw new SymbolNotFoundError(query.symbol);
+      throw new SymbolNotFoundError(symbol);
     }
     return toIntradaySeries(result);
-  }
-
-  private async request({ symbol, interval, range }: IntradayQuery): Promise<Response> {
-    const url = new URL(`${this.options.baseUrl}/${encodeURIComponent(symbol)}`);
-    url.searchParams.set('interval', interval);
-    url.searchParams.set('range', range);
-    url.searchParams.set('includePrePost', 'false');
-
-    try {
-      return await this.fetchFn(url, {
-        headers: { 'User-Agent': this.options.userAgent, Accept: 'application/json' },
-        signal: AbortSignal.timeout(this.options.timeoutMs),
-      });
-    } catch (error) {
-      if (error instanceof Error && error.name === 'TimeoutError') {
-        throw new UpstreamTimeoutError(
-          `Yahoo Finance did not respond within ${this.options.timeoutMs} ms.`,
-          { cause: error },
-        );
-      }
-      throw new UpstreamUnavailableError('Could not reach Yahoo Finance.', { cause: error });
-    }
   }
 }
 

@@ -1,4 +1,6 @@
-# Run the stack with plain Docker: `docker compose up --build`
+# Run the full stack with plain Docker: `docker compose up --build`
+#   UI  → http://localhost:8081   (nginx; proxies /api to the backend)
+#   API → http://localhost:3000   (also exposed directly for curl/debugging)
 services:
   backend:
     build:
@@ -10,6 +12,26 @@ services:
       LOG_LEVEL: info
       CORS_ORIGINS: http://localhost:4200
     read_only: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    image: intraday-market-data-web:local
+    ports:
+      - "8081:8080"
+    environment:
+      BACKEND_URL: http://backend:3000
+    depends_on:
+      backend:
+        condition: service_healthy
+    read_only: true
+    # nginx (uid 101) writes its rendered config and temp files here; the rest is read-only.
+    tmpfs:
+      - /tmp:uid=101,gid=101
+      - /etc/nginx/conf.d:uid=101,gid=101
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped

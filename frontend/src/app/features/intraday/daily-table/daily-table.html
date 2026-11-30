@@ -1,0 +1,35 @@
+<div
+  class="table-wrap"
+  tabindex="0"
+  role="region"
+  [attr.aria-label]="symbol() + ' daily summary table'"
+>
+  <table>
+    <caption class="visually-hidden">
+      {{
+        symbol()
+      }}
+      daily averages of 15-minute lows and highs, and total volume
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col" class="num">Low average</th>
+        <th scope="col" class="num">High average</th>
+        <th scope="col" class="num">Volume</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (d of days(); track d.day) {
+        <tr>
+          <th scope="row">
+            <time [attr.datetime]="d.day">{{ d.day | date: 'EEE, MMM d, y' }}</time>
+          </th>
+          <td class="num">{{ d.lowAverage | number: '1.4-4' }}</td>
+          <td class="num">{{ d.highAverage | number: '1.4-4' }}</td>
+          <td class="num">{{ d.volume | number: '1.0-0' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

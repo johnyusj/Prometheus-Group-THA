@@ -1,0 +1,41 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.container {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.app-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+
+  .container {
+    display: flex;
+    align-items: center;
+    height: 3.5rem;
+  }
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-block: 2rem;
+}
+
+.app-footer {
+  padding-block: 1.5rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
